@@ -5,7 +5,8 @@ The source of truth for the LazyPot roadmap is
 on and commented on, and you can suggest new items. Votes and comments directly
 influence what gets built next. This file summarises the Home Assistant side.
 
-Last updated: 2026-11-02.
+Last checked: 2026-12-01. The release distinctions below describe this repository;
+implementation on `master` is not the same as a published HACS release.
 
 ## Shipped
 
@@ -34,23 +35,42 @@ Last updated: 2026-11-02.
   and one-click blueprints for: reservoir almost empty, battery low, pot
   offline, plant too dry and an away-mode summary.
   [Roadmap item](https://lazypot.nl/roadmap/home-assistant-dashboard-card-and-blueprints)
-- **Control watering from Home Assistant.** Water now with a hard maximum
-  dose, and pause or resume automatic watering. Because the pot sleeps
-  between check-ins to save battery, commands are carried out at the next
-  check-in and the entity shows that a command is pending.
+- **Control watering from Home Assistant.** Planned water-now, bounded-dose
+  and pause/resume controls. These are not implemented by this custom
+  integration, including its local channel switches. Sleeping pots impose
+  next-check-in constraints; no immediate execution is promised.
   [Roadmap item](https://lazypot.nl/roadmap/home-assistant-watering-controls)
-- **Real-time WebSocket API.** Push updates instead of polling.
+- **Real-time cloud WebSocket API.** Cloud push updates instead of polling,
+  separate from the implemented local report webhook.
   [Roadmap item](https://lazypot.nl/roadmap/real-time-websocket-api)
 
-## Researching
+## Implemented, integration release pending
 
-- **Local control (no cloud needed).** Comparing a local API or MQTT, an
-  ESPHome-compatible firmware mode, Zigbee and Matter. Some options may need a
-  new hardware or firmware revision. Findings will be posted on the roadmap
-  item before a choice is made, so please share what you would prefer.
+- **Local reporting and connection-channel switches.** The current `master`
+  code offers account-free local setup, network discovery, direct readings
+  and switches for the app, integration and MQTT channels. This is no longer
+  only a comparison of possible protocols. It requires compatible pot firmware
+  and the LazyPot integration channel enabled on the pot.
   [Roadmap item](https://lazypot.nl/roadmap/local-control)
+- **Release boundary:** The latest published integration release is still
+  **v1.0.3** (2026-11-02), which is cloud-only and read-only. The source manifest
+  says **1.1.0**, but that version has no published integration release yet.
+  The public Commercial firmware download returned **1.0.46** on the check
+  date. Newer firmware source includes local support; universal public firmware
+  availability has not been verified. See the [README](https://github.com/mikevollebregt/lazypot-homeassistant/blob/master/README.md)
+  for the separate released-cloud and unreleased-local setup paths.
+- **Limits:** Local push happens when the pot wakes, not continuously.
+  Channel requests travel in the next report response and affect subsequent
+  wakes; confirmation needs a later report. These switches do not water a
+  plant, set a dose or pause care. MQTT requires a separately configured broker.
+- **Cloud plus local:** Matching by the API's `deviceId` keeps the cloud device
+  and its entity set, with newer local readings and channel switches. It does
+  not add all local-only sensors or guarantee cloud-independent operation of
+  the cloud entry.
 
-## Not planned right now
+## Compatibility
 
-- Local control for the current hardware without a firmware update. The
-  current pots only talk HTTPS to the LazyPot cloud.
+- Existing cloud-only firmware does not gain local reporting just by updating
+  this integration. Confirm compatible firmware and setup options first.
+- Local reporting uses mDNS and direct HTTP on a trusted LAN. It is not a
+  remote-access service and does not need an MQTT broker.

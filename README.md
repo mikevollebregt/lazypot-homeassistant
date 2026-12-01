@@ -27,8 +27,10 @@
 LazyPot is a complete smart plant pot: it measures the soil, waters the plant
 from its own built-in reservoir and tells you when the reservoir needs a
 refill. No loose sensors, tubing or DIY pump build. This integration makes
-every LazyPot on your account show up in Home Assistant, so you can put your
-plants on your dashboards and use them in automations like any other device.
+your LazyPots show up in Home Assistant, so you can put your plants on your
+dashboards and use their readings in automations. Choose the released cloud
+integration or the local-network setup described below, depending on your
+integration version and pot firmware.
 
 - Website: [lazypot.nl](https://lazypot.nl)
 - Smart home overview: [lazypot.nl/smart-home](https://lazypot.nl/smart-home)
@@ -36,18 +38,25 @@ plants on your dashboards and use them in automations like any other device.
 
 ## Status
 
-- **Latest release:** [v1.0.3](https://github.com/mikevollebregt/lazypot-homeassistant/releases/latest)
-- **Verified:** End to end in a real Home Assistant instance against a real LazyPot account and real pots
-- **Install via HACS:** Yes, listed in the HACS default store since 2026-11-02 ([hacs/default#11984](https://github.com/hacs/default/pull/11984))
-- **Control from Home Assistant:** Not yet, read-only today ([planned](https://lazypot.nl/roadmap/home-assistant-watering-controls))
-- **Local control:** Not yet, cloud polling today ([researching](https://lazypot.nl/roadmap/local-control))
+Release status checked on **2026-12-01**.
 
-See the [changelog](https://github.com/mikevollebregt/lazypot-homeassistant/blob/master/CHANGELOG.md) for what changed in each release and the
+| Connection | Availability | What it does |
+| --- | --- | --- |
+| **Cloud account** | Released in [v1.0.3](https://github.com/mikevollebregt/lazypot-homeassistant/releases/tag/v1.0.3), the latest published release | Read-only account devices and entities, polled every 10 minutes |
+| **Local network** | Implemented on `master`, not yet in a published integration release | Pots push readings directly to Home Assistant; channel switches are applied at the next check-in |
+
+- **Install via HACS:** Listed in the default store since 2026-11-02 ([hacs/default#11984](https://github.com/hacs/default/pull/11984)).
+- **Local firmware requirement:** Your pot must support the **LazyPot integration** channel. The public Commercial firmware download returned **1.0.46** on the check date; local support is present in the newer firmware source, but availability for every pot has not been verified. Do not assume a normal firmware update enables it. [Ask about compatible firmware](https://github.com/mikevollebregt/lazypot-homeassistant/discussions).
+- **Watering controls:** Water now, dose controls and pause/resume are not provided by this custom integration. Local channel switches are connection settings, not watering controls.
+
+See the [changelog](https://github.com/mikevollebregt/lazypot-homeassistant/blob/master/CHANGELOG.md) for released and unreleased changes and the
 [roadmap](https://github.com/mikevollebregt/lazypot-homeassistant/blob/master/ROADMAP.md) for what comes next.
 
 ## What you get
 
-Each pot becomes one Home Assistant device with these entities:
+### Cloud account, released
+
+Each pot on your account becomes a Home Assistant device with these entities:
 
 | Entity | Type | Description |
 | --- | --- | --- |
@@ -56,9 +65,36 @@ Each pot becomes one Home Assistant device with these entities:
 | Battery | Sensor (%) | Battery level |
 | Last watered | Sensor (timestamp) | When the pot last watered the plant |
 | Last seen | Sensor (timestamp) | When the pot last reported in |
-| Online | Binary sensor (connectivity) | On when the pot reported within the last 24 hours |
+| Online | Binary sensor (connectivity) | The API's online flag, based on a report within 24 hours, not an always-awake connection |
 | Low battery | Binary sensor (battery) | On when the battery is below 20% |
 | Low water | Binary sensor (problem) | On when the reservoir is below 15% |
+
+### Local network, unreleased integration code
+
+For a local-only pot, the current `master` code provides:
+
+| Entity | Type | Description |
+| --- | --- | --- |
+| Soil moisture, Water tank, Battery | Sensors (%) | Values reported by the pot |
+| Water tank empty | Binary sensor (problem) | The pot's own low-water flag, not the cloud's 15% threshold |
+| Last watered | Sensor (timestamp) | Last known watering time |
+| Last dose | Sensor (mL) | Last dose reported by the pot |
+| Care state | Sensor | Care state reported by the pot |
+| Next check-in | Sensor (timestamp) | Expected next check-in when the pot has a known clock |
+| Last report | Sensor (timestamp) | When Home Assistant received the report |
+| Battery voltage, Wi-Fi signal | Diagnostic sensors (V, dBm) | Disabled by default |
+| LazyPot app, LazyPot integration, MQTT | Configuration switches | Request connection-channel changes at the next check-in |
+
+Local-only entities retain their last reported values over a Home Assistant
+restart and become unavailable after 36 hours without a report. A field the
+pot does not supply can remain unknown. There are no separate local-only
+Online or Low battery entities.
+
+If you configure both cloud and local entries, matching pots keep the cloud
+device and its entity set, with newer local readings overlaid and channel
+switches added. This requires the smart-home API to return the matching
+`deviceId`. The extra local-only sensors are not added to that cloud device.
+This is not a promise of cloud-independent availability for the cloud entry.
 
 ## Installation
 
@@ -81,25 +117,85 @@ the store listing, it keeps working and you can leave it as is.
 2. Copy `custom_components/lazypot` into the `custom_components` folder of your Home Assistant configuration directory.
 3. Restart Home Assistant.
 
+### Local code before the next release
+
+The normal HACS download and the latest-release link above install the
+released cloud version. They do **not** yet include local setup.
+
+If you already have compatible firmware and want the unreleased integration,
+download the [current `master` source](https://github.com/mikevollebregt/lazypot-homeassistant/archive/refs/heads/master.zip),
+copy its `custom_components/lazypot` directory into your Home Assistant
+configuration's `custom_components` directory, and restart Home Assistant.
+Back up your configuration first. This is unreleased code, not a tagged
+release. Otherwise, use cloud setup or wait for the next integration release.
+
 ## Configuration
+
+Requires **Home Assistant 2024.11 or newer**.
+
+[![Open your Home Assistant instance and start setting up LazyPot.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=lazypot)
+
+### Cloud account
 
 1. Sign in on [lazypot.nl](https://lazypot.nl) and open your account's
    [API tokens](https://lazypot.nl/account/integrations) page.
 2. Create a token and copy it. It is shown only once.
 3. In Home Assistant go to **Settings, Devices & services, Add integration**
    and search for **LazyPot**.
-4. Paste the token. All pots on your account are added as devices.
+4. On versions with the connection menu, select **Through my LazyPot account (cloud)**.
+   In v1.0.3 the token form opens directly.
+5. Paste the token. All pots on your account are added as devices.
 
-[![Open your Home Assistant instance and start setting up LazyPot.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=lazypot)
+Cloud setup requires a LazyPot account with linked pots and internet access
+to the smart-home API. If you revoke the token later, Home Assistant asks you
+to re-authenticate. Use a replacement token from the same account to keep your
+existing devices, entities and history.
 
-If you revoke the token later, Home Assistant asks you to re-authenticate the
-LazyPot integration. Paste a new token there and your devices, entities and
-history are kept.
+### Local network
+
+Requires the unreleased integration code above and compatible pot firmware.
+No LazyPot account or API token is needed for the local integration.
+
+1. During the pot's Wi-Fi setup, enable the **LazyPot integration** channel.
+   If that option is missing, confirm firmware and setup-app compatibility
+   before continuing. Adding the integration in Home Assistant does not enable
+   the channel on an older pot.
+2. Put the pot and Home Assistant on a trusted LAN where mDNS discovery and
+   direct HTTP access to Home Assistant are allowed. The firmware discovers
+   Home Assistant via mDNS, with `homeassistant.local:8123` as a fallback.
+   HTTPS-only access or an isolated guest network is not sufficient for this
+   current local transport.
+3. Add **LazyPot**, choose **On my home network (no account)** and confirm.
+   Alternatively, confirm **New LazyPot found** when discovery appears while
+   a compatible pot is awake.
+4. Leave Home Assistant running and wait for the pot's next report. One local
+   entry receives all reporting pots on the network; each appears after its
+   first report. Discovery alone does not supply readings or wake a pot.
+
+**Sleep and channel-switch limits:** Pots sleep between check-ins. Home
+Assistant cannot wake or poll them for fresh local readings. A channel switch
+shows the requested state immediately with `pending: true`; the request is
+sent in the response to the next local report, and channel use changes from
+the next wake. `pending` clears only when a later report confirms the requested
+state, not when you click the switch.
+
+The firmware refuses to turn off every channel, to enable the app without a
+previous account link, or to enable MQTT without a previously configured
+broker. A refused request can remain pending. Turning off **LazyPot
+integration** stops future direct reports, so do not rely on that disabled
+channel to turn itself back on or confirm its final state. Keep another
+configured channel available, or use the pot's setup to recover access.
+
+The **MQTT** switch does not configure a broker or install Home Assistant's
+MQTT integration. Direct local reporting here does not require MQTT. Do not
+assume that features of a separate firmware MQTT path are entities or services
+of this custom integration.
 
 ## Example automation
 
-Get a phone notification when a reservoir needs refilling. Replace the entity
-and notify service with your own.
+Get a phone notification when a reservoir needs refilling. This example uses
+the cloud Low water entity. For a local-only pot, use its Water tank empty
+entity instead. Replace the entity and notify service with your own.
 
 ```yaml
 automation:
@@ -122,20 +218,22 @@ Share your own dashboards and automations in
 
 ## How it works, data and privacy
 
-- **Cloud polling.** The integration reads your pots from the LazyPot
-  smart-home API (`smarthome.lazypot.nl`) every 10 minutes. Automations and
-  dashboards then run locally in your Home Assistant. Local control without
-  the cloud is on the [roadmap](https://lazypot.nl/roadmap/local-control).
-- **Pots report about twice a day.** LazyPot runs on a battery and sleeps
-  between check-ins, so readings update roughly every 12 hours. Faster polling
-  would not give fresher data.
-- **Read-only, scoped token.** The integration never sees your LazyPot
-  password. It uses a separate token that can only read your pots, and that
-  you can revoke at any time from your account.
-- **Your data only.** The API only returns pots that belong to the account
-  the token was created for.
+- **Cloud:** The integration reads your account's pots from the LazyPot
+  smart-home API (`smarthome.lazypot.nl`) every 10 minutes. It uses a separate,
+  revocable read-only token, never your LazyPot password. The API returns only
+  pots belonging to that account.
+- **Local:** With compatible firmware and the unreleased integration, pots
+  send readings directly to a local-only Home Assistant webhook over HTTP.
+  This path needs no cloud account or API token. It is a trusted-LAN transport,
+  not encrypted or authenticated per pot. Do not expose the webhook to the
+  internet or untrusted clients. Enabling local reporting does not disable
+  cloud or MQTT reporting if those channels are also enabled.
+- **Battery-powered check-ins:** Cloud pots have historically reported roughly
+  every 12 hours; actual timing depends on firmware and care scheduling. Local
+  push means a report at check-in, not continuous measurements. Faster cloud
+  polling and pressing a channel switch do not wake a sleeping pot.
 
-Developers who want to build their own integration can use the same API:
+Developers who want to build their own cloud integration can use the API:
 [smarthome.lazypot.nl/swagger](https://smarthome.lazypot.nl/swagger/index.html).
 
 ## Roadmap
@@ -150,8 +248,8 @@ The roadmap is public and you can vote and comment on every item on
 | [Official HACS store listing](https://lazypot.nl/roadmap/hacs-default-store-listing) | Shipped |
 | [Dashboard card and automation blueprints](https://lazypot.nl/roadmap/home-assistant-dashboard-card-and-blueprints) | Planned |
 | [Control watering from Home Assistant](https://lazypot.nl/roadmap/home-assistant-watering-controls) | Planned |
-| [Local control (no cloud needed)](https://lazypot.nl/roadmap/local-control) | Planned, researching |
-| [Real-time WebSocket API](https://lazypot.nl/roadmap/real-time-websocket-api) | Planned |
+| [Local control (no cloud needed)](https://lazypot.nl/roadmap/local-control) | Local reporting and channel switches implemented; integration release pending, compatible firmware required |
+| [Real-time WebSocket API](https://lazypot.nl/roadmap/real-time-websocket-api) | Planned for the cloud API, separate from local push |
 
 More detail in [ROADMAP.md](https://github.com/mikevollebregt/lazypot-homeassistant/blob/master/ROADMAP.md).
 
@@ -169,7 +267,7 @@ logger:
     custom_components.lazypot: debug
 ```
 
-Never post your token in an issue or discussion.
+Never post your API token, MQTT credentials or Wi-Fi password in an issue or discussion.
 
 ## About
 

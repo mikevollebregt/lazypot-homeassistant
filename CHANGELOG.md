@@ -8,21 +8,34 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Local mode: "On my home network (no account)" when adding the integration. LazyPots
-  with the Home Assistant channel switched on (new firmware) send their readings straight
-  to Home Assistant after every check-in. No internet or account involved.
-- "New LazyPot found" discovery: a pot that announces itself on the network offers the
-  local setup by itself.
-- Local pots get soil moisture, water tank, water tank empty, last watered, last dose,
-  care state, battery, next check-in and last report sensors, plus battery voltage and
-  Wi-Fi signal (disabled by default). They keep their last values over a restart and
-  turn unavailable after 36 hours without a report.
-- Channel switches for local pots: LazyPot app, LazyPot integration and MQTT. A change is
-  applied at the pot's next check-in (attribute `pending` until then); the pot refuses to
-  switch off its last channel.
-- A pot with both the app and the integration switched on stays one device: its account
-  device takes the local reports whenever they are newer than the cloud data, and gets the
-  channel switches. Needs the smart-home API that returns `deviceId`.
+- Local setup without an account or API token, plus "New LazyPot found"
+  network discovery. Requires compatible firmware with the LazyPot integration
+  channel enabled; updating the integration alone does not enable local reports.
+- Local-only pots get soil moisture, water tank, water tank empty, last watered,
+  last dose, care state, battery, next check-in and last report entities, plus
+  battery voltage and Wi-Fi signal sensors disabled by default. Last reports
+  persist across restarts; local-only entities become unavailable after 36 hours
+  without a report.
+- Connection-channel switches for LazyPot app, LazyPot integration and MQTT.
+  Requests travel in the reply to the next local report and change channel use
+  from the next wake. `pending` remains true until a later report confirms the
+  request. Firmware refuses to disable every channel, enable the app without a
+  previous account link, or enable MQTT without a configured broker. Refused
+  requests can remain pending; disabling the integration channel also stops its
+  future reports. These are not watering controls.
+- When cloud and local entries know the same pot, the cloud device keeps its
+  entity set and takes newer local readings, with channel switches added. This
+  needs the smart-home API's matching `deviceId`; it does not add the extra
+  local-only sensors or guarantee cloud-independent cloud-entry availability.
+
+### Documentation
+
+- Separated released cloud setup from local setup on `master`, with entity,
+  trusted-LAN transport and next-wake limitations. As checked on 2026-12-01,
+  v1.0.3 remains the latest published integration release. The source version
+  1.1.0 is not a published release. The public Commercial firmware download
+  returned 1.0.46; compatible local firmware availability for every pot has not
+  been verified.
 
 ## [1.0.3] - 2026-11-02
 
