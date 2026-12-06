@@ -28,9 +28,8 @@ LazyPot is a complete smart plant pot: it measures the soil, waters the plant
 from its own built-in reservoir and tells you when the reservoir needs a
 refill. No loose sensors, tubing or DIY pump build. This integration makes
 your LazyPots show up in Home Assistant, so you can put your plants on your
-dashboards and use their readings in automations. Choose the released cloud
-integration or the local-network setup described below, depending on your
-integration version and pot firmware.
+dashboards and use their readings in automations. Connect through your
+LazyPot account (cloud), directly over your home network (local), or both.
 
 - Website: [lazypot.nl](https://lazypot.nl)
 - Smart home overview: [lazypot.nl/smart-home](https://lazypot.nl/smart-home)
@@ -38,15 +37,15 @@ integration version and pot firmware.
 
 ## Status
 
-Release status checked on **2026-12-01**.
+Release status checked on **2026-12-06**.
 
 | Connection | Availability | What it does |
 | --- | --- | --- |
-| **Cloud account** | Released in [v1.0.3](https://github.com/mikevollebregt/lazypot-homeassistant/releases/tag/v1.0.3), the latest published release | Read-only account devices and entities, polled every 10 minutes |
-| **Local network** | Implemented on `master`, not yet in a published integration release | Pots push readings directly to Home Assistant; channel switches are applied at the next check-in |
+| **Cloud account** | Released since v1.0.0, included in [v1.1.0](https://github.com/mikevollebregt/lazypot-homeassistant/releases/tag/v1.1.0) | Read-only account devices and entities, polled every 10 minutes |
+| **Local network** | Released in [v1.1.0](https://github.com/mikevollebregt/lazypot-homeassistant/releases/tag/v1.1.0) | Pots push readings directly to Home Assistant; channel switches are applied at the next check-in |
 
 - **Install via HACS:** Listed in the default store since 2026-11-02 ([hacs/default#11984](https://github.com/hacs/default/pull/11984)).
-- **Local firmware requirement:** Your pot must support the **LazyPot integration** channel. The public Commercial firmware download returned **1.0.46** on the check date; local support is present in the newer firmware source, but availability for every pot has not been verified. Do not assume a normal firmware update enables it. [Ask about compatible firmware](https://github.com/mikevollebregt/lazypot-homeassistant/discussions).
+- **Local firmware requirement:** Local reporting needs pot firmware **1.0.49 or newer**. It is the public firmware since 2026-12-06 and installs itself over the air at the pot's next check-in. The update does not switch local reporting on: enable the **LazyPot integration** channel in the LazyPot app. [Ask about firmware](https://github.com/mikevollebregt/lazypot-homeassistant/discussions).
 - **Watering controls:** Water now, dose controls and pause/resume are not provided by this custom integration. Local channel switches are connection settings, not watering controls.
 
 See the [changelog](https://github.com/mikevollebregt/lazypot-homeassistant/blob/master/CHANGELOG.md) for released and unreleased changes and the
@@ -69,9 +68,9 @@ Each pot on your account becomes a Home Assistant device with these entities:
 | Low battery | Binary sensor (battery) | On when the battery is below 20% |
 | Low water | Binary sensor (problem) | On when the reservoir is below 15% |
 
-### Local network, unreleased integration code
+### Local network
 
-For a local-only pot, the current `master` code provides:
+For a local-only pot, the local setup provides:
 
 | Entity | Type | Description |
 | --- | --- | --- |
@@ -117,17 +116,8 @@ the store listing, it keeps working and you can leave it as is.
 2. Copy `custom_components/lazypot` into the `custom_components` folder of your Home Assistant configuration directory.
 3. Restart Home Assistant.
 
-### Local code before the next release
-
-The normal HACS download and the latest-release link above install the
-released cloud version. They do **not** yet include local setup.
-
-If you already have compatible firmware and want the unreleased integration,
-download the [current `master` source](https://github.com/mikevollebregt/lazypot-homeassistant/archive/refs/heads/master.zip),
-copy its `custom_components/lazypot` directory into your Home Assistant
-configuration's `custom_components` directory, and restart Home Assistant.
-Back up your configuration first. This is unreleased code, not a tagged
-release. Otherwise, use cloud setup or wait for the next integration release.
+Already installed? Update LazyPot in HACS to v1.1.0 and restart Home
+Assistant. Your existing cloud entry, devices and entities are kept.
 
 ## Configuration
 
@@ -142,8 +132,7 @@ Requires **Home Assistant 2024.11 or newer**.
 2. Create a token and copy it. It is shown only once.
 3. In Home Assistant go to **Settings, Devices & services, Add integration**
    and search for **LazyPot**.
-4. On versions with the connection menu, select **Through my LazyPot account (cloud)**.
-   In v1.0.3 the token form opens directly.
+4. Select **Through my LazyPot account (cloud)**.
 5. Paste the token. All pots on your account are added as devices.
 
 Cloud setup requires a LazyPot account with linked pots and internet access
@@ -153,13 +142,14 @@ existing devices, entities and history.
 
 ### Local network
 
-Requires the unreleased integration code above and compatible pot firmware.
+Requires integration v1.1.0 or newer and pot firmware 1.0.49 or newer.
 No LazyPot account or API token is needed for the local integration.
 
 1. During the pot's Wi-Fi setup, enable the **LazyPot integration** channel.
-   If that option is missing, confirm firmware and setup-app compatibility
-   before continuing. Adding the integration in Home Assistant does not enable
-   the channel on an older pot.
+   For a pot that is already set up, use the switches under **Connections**
+   in the LazyPot app. If the option is missing, update the app and wait
+   until the pot has installed firmware 1.0.49 at a check-in. Adding the
+   integration in Home Assistant does not enable the channel on the pot.
 2. Put the pot and Home Assistant on a trusted LAN where mDNS discovery and
    direct HTTP access to Home Assistant are allowed. The firmware discovers
    Home Assistant via mDNS, with `homeassistant.local:8123` as a fallback.
@@ -222,7 +212,7 @@ Share your own dashboards and automations in
   smart-home API (`smarthome.lazypot.nl`) every 10 minutes. It uses a separate,
   revocable read-only token, never your LazyPot password. The API returns only
   pots belonging to that account.
-- **Local:** With compatible firmware and the unreleased integration, pots
+- **Local:** With firmware 1.0.49 or newer and integration v1.1.0, pots
   send readings directly to a local-only Home Assistant webhook over HTTP.
   This path needs no cloud account or API token. It is a trusted-LAN transport,
   not encrypted or authenticated per pot. Do not expose the webhook to the
@@ -248,7 +238,7 @@ The roadmap is public and you can vote and comment on every item on
 | [Official HACS store listing](https://lazypot.nl/roadmap/hacs-default-store-listing) | Shipped |
 | [Dashboard card and automation blueprints](https://lazypot.nl/roadmap/home-assistant-dashboard-card-and-blueprints) | Planned |
 | [Control watering from Home Assistant](https://lazypot.nl/roadmap/home-assistant-watering-controls) | Planned |
-| [Local control (no cloud needed)](https://lazypot.nl/roadmap/local-control) | Local reporting and channel switches implemented; integration release pending, compatible firmware required |
+| [Local control (no cloud needed)](https://lazypot.nl/roadmap/local-control) | Local reporting and channel switches released in v1.1.0 (firmware 1.0.49+) |
 | [Real-time WebSocket API](https://lazypot.nl/roadmap/real-time-websocket-api) | Planned for the cloud API, separate from local push |
 
 More detail in [ROADMAP.md](https://github.com/mikevollebregt/lazypot-homeassistant/blob/master/ROADMAP.md).

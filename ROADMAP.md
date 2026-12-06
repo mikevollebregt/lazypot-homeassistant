@@ -5,8 +5,7 @@ The source of truth for the LazyPot roadmap is
 on and commented on, and you can suggest new items. Votes and comments directly
 influence what gets built next. This file summarises the Home Assistant side.
 
-Last checked: 2026-12-01. The release distinctions below describe this repository;
-implementation on `master` is not the same as a published HACS release.
+Last checked: 2026-12-06.
 
 ## Shipped
 
@@ -24,6 +23,12 @@ implementation on `master` is not the same as a published HACS release.
   [hacs/default#11984](https://github.com/hacs/default/pull/11984). Search for
   LazyPot in HACS, no custom repository needed.
   [Roadmap item](https://lazypot.nl/roadmap/hacs-default-store-listing)
+- **Local reporting and connection-channel switches** (v1.1.0, 2026-12-06).
+  Account-free local setup, network discovery, direct readings over your home
+  network and switches for the app, integration and MQTT channels. Needs pot
+  firmware 1.0.49 or newer (public since 2026-12-06) with the LazyPot
+  integration channel enabled on the pot.
+  [Roadmap item](https://lazypot.nl/roadmap/local-control)
 - **Developer API** for your own integrations: device list, device detail,
   reading history and online status.
   [API docs](https://smarthome.lazypot.nl/swagger/index.html),
@@ -44,21 +49,8 @@ implementation on `master` is not the same as a published HACS release.
   separate from the implemented local report webhook.
   [Roadmap item](https://lazypot.nl/roadmap/real-time-websocket-api)
 
-## Implemented, integration release pending
+## Local mode notes
 
-- **Local reporting and connection-channel switches.** The current `master`
-  code offers account-free local setup, network discovery, direct readings
-  and switches for the app, integration and MQTT channels. This is no longer
-  only a comparison of possible protocols. It requires compatible pot firmware
-  and the LazyPot integration channel enabled on the pot.
-  [Roadmap item](https://lazypot.nl/roadmap/local-control)
-- **Release boundary:** The latest published integration release is still
-  **v1.0.3** (2026-11-02), which is cloud-only and read-only. The source manifest
-  says **1.1.0**, but that version has no published integration release yet.
-  The public Commercial firmware download returned **1.0.46** on the check
-  date. Newer firmware source includes local support; universal public firmware
-  availability has not been verified. See the [README](https://github.com/mikevollebregt/lazypot-homeassistant/blob/master/README.md)
-  for the separate released-cloud and unreleased-local setup paths.
 - **Limits:** Local push happens when the pot wakes, not continuously.
   Channel requests travel in the next report response and affect subsequent
   wakes; confirmation needs a later report. These switches do not water a
@@ -70,7 +62,8 @@ implementation on `master` is not the same as a published HACS release.
 
 ## Compatibility
 
-- Existing cloud-only firmware does not gain local reporting just by updating
-  this integration. Confirm compatible firmware and setup options first.
+- Pots on firmware older than 1.0.49 do not gain local reporting just by
+  updating this integration. They install 1.0.49 over the air at their next
+  check-in; then enable the LazyPot integration channel in the app.
 - Local reporting uses mDNS and direct HTTP on a trusted LAN. It is not a
   remote-access service and does not need an MQTT broker.

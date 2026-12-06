@@ -6,11 +6,14 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
 ### Added
 
 - Local setup without an account or API token, plus "New LazyPot found"
-  network discovery. Requires compatible firmware with the LazyPot integration
-  channel enabled; updating the integration alone does not enable local reports.
+  network discovery. Requires pot firmware 1.0.49 or newer with the LazyPot
+  integration channel enabled; updating the integration alone does not enable
+  local reports.
 - Local-only pots get soil moisture, water tank, water tank empty, last watered,
   last dose, care state, battery, next check-in and last report entities, plus
   battery voltage and Wi-Fi signal sensors disabled by default. Last reports
@@ -30,12 +33,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Documentation
 
-- Separated released cloud setup from local setup on `master`, with entity,
-  trusted-LAN transport and next-wake limitations. As checked on 2026-12-01,
-  v1.0.3 remains the latest published integration release. The source version
-  1.1.0 is not a published release. The public Commercial firmware download
-  returned 1.0.46; compatible local firmware availability for every pot has not
-  been verified.
+- README and setup steps describe both cloud and local setup, with entity,
+  trusted-LAN transport and next-wake limitations. Pot firmware 1.0.49, with
+  the local channels, is the public firmware since 2026-12-06.
 
 ## [1.0.3] - 2026-11-02
 
@@ -89,7 +89,8 @@ a real LazyPot account.
 - Binary sensors: online, low battery, low water.
 - hassfest and HACS validation on every push.
 
-[Unreleased]: https://github.com/mikevollebregt/lazypot-homeassistant/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/mikevollebregt/lazypot-homeassistant/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/mikevollebregt/lazypot-homeassistant/releases/tag/v1.1.0
 [1.0.3]: https://github.com/mikevollebregt/lazypot-homeassistant/releases/tag/v1.0.3
 [1.0.2]: https://github.com/mikevollebregt/lazypot-homeassistant/releases/tag/v1.0.2
 [1.0.1]: https://github.com/mikevollebregt/lazypot-homeassistant/releases/tag/v1.0.1
